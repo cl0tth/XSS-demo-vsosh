@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Демонстрация XSS-инъекции и защиты</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+				font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+			}
+
+			body {
+				background-color: #f5f5f5;
+				color: #333;
+				line-height: 1.6;
+				padding: 20px;
+			}
+
+			.container {
+				max-width: 1200px;
+				margin: 0 auto;
+				background-color: white;
+				border-radius: 10px;
+				box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+				overflow: hidden;
+			}
+
+			header {
+				background: linear-gradient(135deg, #1e3c72, #2a5298);
+				color: white;
+				padding: 30px;
+				text-align: center;
+			}
+
+			h1 {
+				font-size: 2.5rem;
+				margin-bottom: 10px;
+			}
+
+			.subtitle {
+				font-size: 1.2rem;
+				opacity: 0.9;
+			}
+
+			.content {
+				display: flex;
+				flex-wrap: wrap;
+				padding: 20px;
+			}
+
+			.section {
+				flex: 1;
+				min-width: 300px;
+				padding: 20px;
+				margin: 10px;
+				background-color: #f9f9f9;
+				border-radius: 8px;
+				border: 1px solid #e0e0e0;
+			}
+
+			h2 {
+				color: #1e3c72;
+				margin-bottom: 15px;
+				padding-bottom: 10px;
+				border-bottom: 2px solid #e0e0e0;
+			}
+
+			h3 {
+				color: #2a5298;
+				margin: 15px 0 10px;
+			}
+
+			.demo-area {
+				background-color: #f0f0f0;
+				padding: 15px;
+				border-radius: 5px;
+				margin: 15px 0;
+				border: 1px solid #ddd;
+			}
+
+			input,
+			textarea {
+				width: 100%;
+				padding: 10px;
+				margin: 10px 0;
+				border: 1px solid #ccc;
+				border-radius: 4px;
+				font-size: 16px;
+			}
+
+			button {
+				background-color: #2a5298;
+				color: white;
+				border: none;
+				padding: 10px 15px;
+				border-radius: 4px;
+				cursor: pointer;
+				font-size: 16px;
+				transition: background-color 0.3s;
+			}
+
+			button:hover {
+				background-color: #1e3c72;
+			}
+
+			.result {
+				background-color: white;
+				padding: 15px;
+				border-radius: 5px;
+				margin-top: 15px;
+				min-height: 100px;
+				border: 1px solid #ddd;
+			}
+
+			.code-block {
+				background-color: #2d2d2d;
+				color: #f8f8f2;
+				padding: 15px;
+				border-radius: 5px;
+				margin: 15px 0;
+				overflow-x: auto;
+				font-family: "Courier New", monospace;
+			}
+
+			.warning {
+				background-color: #fff3cd;
+				border: 1px solid #ffeaa7;
+				color: #856404;
+				padding: 15px;
+				border-radius: 5px;
+				margin: 15px 0;
+			}
+
+			.success {
+				background-color: #d1ecf1;
+				border: 1px solid #bee5eb;
+				color: #0c5460;
+				padding: 15px;
+				border-radius: 5px;
+				margin: 15px 0;
+			}
+
+			.example {
+				background-color: #e8f4fd;
+				padding: 10px;
+				border-radius: 5px;
+				margin: 10px 0;
+				border-left: 4px solid #2a5298;
+			}
+
+			footer {
+				text-align: center;
+				padding: 20px;
+				background-color: #f0f0f0;
+				color: #666;
+				border-top: 1px solid #e0e0e0;
+			}
+
+			@media (max-width: 768px) {
+				.content {
+					flex-direction: column;
+				}
+
+				.section {
+					margin: 10px 0;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<h1>Демонстрация XSS-инъекции</h1>
+				<p class="subtitle">И способы защиты от нее</p>
+			</header>
+
+			<div class="content">
+				<div class="section">
+					<h2>Что такое XSS-атака?</h2>
+					<p>
+						XSS (Cross-Site Scripting) — это уязвимость веб-приложений, которая
+						позволяет злоумышленнику внедрить вредоносный код на страницы,
+						просматриваемые другими пользователями.
+					</p>
+
+					<div class="warning">
+						<strong>Внимание:</strong> Эта демонстрация предназначена только для
+						образовательных целей в рамках изучения информационной безопасности.
+					</div>
+
+					<h3>Примеры XSS-инъекций:</h3>
+					<div class="example">
+						<strong>Простая инъекция:</strong><br />
+						<code
+							>&lt;img src="x" onerror="console.log('XSS работает!')"&gt;</code
+						>
+					</div>
+
+					<div class="example">
+						<strong>Изменение содержимого страницы:</strong><br />
+						<code
+							>&lt;img src=x onerror="document.body.innerHTML='&lt;h1&gt;Сайт
+							взломан!&lt;/h1&gt;'"&gt;</code
+						>
+					</div>
+
+					<div class="example">
+						<strong>Кража cookie</strong>
+						<code>&lt;img src="x" onerror="alert(document.cookie)"&gt;</code>
+					</div>
+				</div>
+
+				<div class="section">
+					<h2>Демонстрация уязвимого приложения</h2>
+					<p>
+						Введите текст в поле ниже. В уязвимом приложении он будет
+						отображаться без проверки.
+					</p>
+
+					<div class="demo-area">
+						<h3>Уязвимая форма</h3>
+						<input
+							type="text"
+							id="userInput"
+							placeholder="Введите текст для отображения"
+						/>
+						<button onclick="displayVulnerable()">Показать</button>
+
+						<h3>Результат:</h3>
+						<div id="vulnerableResult" class="result">
+							Здесь будет отображен ваш текст
+						</div>
+					</div>
+
+					<div class="warning">
+						<strong>Попробуйте ввести:</strong><br />
+						<code
+							>&lt;img src="x" onerror="alert('XSS через
+							изображение!')"&gt;</code
+						>
+					</div>
+				</div>
+
+				<div class="section">
+					<h2>Защищенное приложение</h2>
+					<p>Та же форма, но с защитой от XSS-инъекций.</p>
+
+					<div class="demo-area">
+						<h3>Защищенная форма</h3>
+						<input
+							type="text"
+							id="userInputSafe"
+							placeholder="Введите текст для отображения"
+						/>
+						<button onclick="displaySafe()">Показать</button>
+
+						<h3>Результат:</h3>
+						<div id="safeResult" class="result">
+							Здесь будет отображен ваш текст
+						</div>
+					</div>
+
+					<div class="success">
+						<strong>Защита активна:</strong> Попробуйте те же XSS-инъекции - они
+						не сработают!
+					</div>
+				</div>
+
+				<div class="section">
+					<h2>Способы защиты от XSS</h2>
+
+					<h3>1. Экранирование HTML-сущностей</h3>
+					<div class="code-block">
+						function escapeHTML(text) {<br />
+						&nbsp;&nbsp;return text<br />
+						&nbsp;&nbsp;&nbsp;&nbsp;.replace(/&amp;/g, "&amp;amp;")<br />
+						&nbsp;&nbsp;&nbsp;&nbsp;.replace(/&lt;/g, "&amp;lt;")<br />
+						&nbsp;&nbsp;&nbsp;&nbsp;.replace(/&gt;/g, "&amp;gt;")<br />
+						&nbsp;&nbsp;&nbsp;&nbsp;.replace(/"/g, "&amp;quot;")<br />
+						&nbsp;&nbsp;&nbsp;&nbsp;.replace(/'/g, "&amp;#039;");<br />
+						}
+					</div>
+
+					<h3>2. Использование textContent вместо innerHTML</h3>
+					<div class="code-block">
+						// Уязвимый код<br />
+						element.innerHTML = userInput;<br /><br />
+
+						// Защищенный код<br />
+						element.textContent = userInput;
+					</div>
+
+					<h3>3. Content Security Policy (CSP)</h3>
+					<p>
+						HTTP-заголовок, который ограничивает источники исполняемого кода:
+					</p>
+					<div class="code-block">
+						Content-Security-Policy: default-src 'self'
+					</div>
+
+					<h3>4. Валидация и санитизация входных данных</h3>
+					<p>
+						Проверка и очистка всех пользовательских данных перед
+						использованием.
+					</p>
+				</div>
+			</div>
+
+			<footer>
+				<p>Dev by Artem Smotrin</p>
+			</footer>
+		</div>
+
+		<script>
+			// Уязвимая функция - отображает пользовательский ввод без проверки
+			function displayVulnerable() {
+				const userInput = document.getElementById("userInput").value;
+				document.getElementById("vulnerableResult").innerHTML = userInput;
+			}
+
+			// Защищенная функция - экранирует HTML-сущности
+			function displaySafe() {
+				const userInput = document.getElementById("userInputSafe").value;
+				document.getElementById("safeResult").textContent = userInput;
+			}
+
+			// Функция для экранирования HTML (используется в защищенной версии)
+			function escapeHTML(text) {
+				const div = document.createElement("div");
+				div.textContent = text;
+				return div.innerHTML;
+			}
+		</script>
+	</body>
+</html>
